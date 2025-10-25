@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Local Business Directory - Login & Registration</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1500&q=80') 
+                  no-repeat center center fixed;
+      background-size: cover;
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; margin: 0; color: #fff;
+    }
+    .container {
+      background: rgba(0,0,0,0.65);
+      padding: 25px 30px;
+      border-radius: 12px;
+      width: 350px; text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+    h2 { margin-bottom: 15px; color: #00bfff; }
+    input, button {
+      width: 100%; padding: 8px; margin: 6px 0;
+      border: none; border-radius: 6px;
+    }
+    input { background: #f0f0f0; color: #000; }
+    button {
+      background: #007bff; color: white; font-weight: bold; cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #0056b3; }
+    .switch { margin-top: 10px; font-size: 0.9em; }
+    .switch a { color: #00bfff; text-decoration: none; cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="formTitle">User Registration</h2>
+
+    <div id="registerForm">
+      <input id="full" placeholder="Full Name" required>
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="user" placeholder="Username" required>
+      <input id="pass" type="password" placeholder="Password" required>
+      <input id="cpass" type="password" placeholder="Confirm Password" required>
+      <button onclick="register()">Register</button>
+      <div class="switch">Already registered? <a onclick="toggleForm('login')">Login</a></div>
+    </div>
+
+    <div id="loginForm" class="hidden">
+      <input id="luser" placeholder="Username or Email" required>
+      <input id="lpass" type="password" placeholder="Password" required>
+      <button onclick="login()">Login</button>
+      <div class="switch">New user? <a onclick="toggleForm('register')">Register</a></div>
+    </div>
+
+    <p id="msg" style="margin-top:10px;color:#ffeb3b;"></p>
+  </div>
+
+  <script>
+    // Store user data in localStorage (simulating DB)
+    let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    function toggleForm(type){
+      document.getElementById("registerForm").classList.toggle("hidden", type==="login");
+      document.getElementById("loginForm").classList.toggle("hidden", type==="register");
+      document.getElementById("formTitle").innerText = 
+        type==="login" ? "User Login" : "User Registration";
+      document.getElementById("msg").innerText = "";
+    }
+
+    function register(){
+      let full = full.value.trim(),
+          email = document.getElementById("email").value.trim(),
+          user = document.getElementById("user").value.trim(),
+          pass = document.getElementById("pass").value,
+          cpass = document.getElementById("cpass").value;
+
+      if(!full || !email || !user || !pass || !cpass)
+        return showMsg("All fields are required!");
+      if(pass !== cpass)
+        return showMsg("Passwords do not match!");
+
+      if(users.find(u => u.email===email || u.username===user))
+        return showMsg("Username or email already exists!");
+
+      users.push({ full, email, username:user, password:pass });
+      localStorage.setItem("users", JSON.stringify(users));
+      showMsg("Registration successful! You can now log in.");
+      toggleForm('login');
+    }
+
+    function login(){
+      let luser = document.getElementById("luser").value.trim();
+      let lpass = document.getElementById("lpass").value;
+      let found = users.find(u => 
+        (u.username===luser || u.email===luser) && u.password===lpass
+      );
+      if(found) showMsg("Login successful! Welcome, " + found.full);
+      else showMsg("Invalid credentials!");
+    }
+
+    function showMsg(msg){ document.getElementById("msg").innerText = msg; }
+  </script>
+</body>
+</html>
